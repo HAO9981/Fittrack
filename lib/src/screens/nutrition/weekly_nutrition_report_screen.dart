@@ -83,7 +83,10 @@ class _WeeklyNutritionReportScreenState extends State<WeeklyNutritionReportScree
         if (snapshot.hasError) {
           return const Center(child: Text('Unable to load weekly meal records.', style: TextStyle(color: _muted)));
         }
-        final meals = snapshot.data ?? <Meal>[];
+        final now = DateTime.now();
+        final meals = (snapshot.data ?? <Meal>[])
+            .where((meal) => !meal.date.isAfter(now))
+            .toList();
         final days = List.generate(7, (index) {
           final date = _weekStart.add(Duration(days: index));
           final dayMeals = meals.where((meal) => DateUtils.isSameDay(meal.date, date)).toList();
@@ -125,7 +128,7 @@ class _WeeklyNutritionReportScreenState extends State<WeeklyNutritionReportScree
             const SizedBox(height: 20),
             _SectionCard(
               title: 'Calories by day',
-              subtitle: 'Only days with no records show as zero',
+              subtitle: 'Future dates and days without records show as zero',
               child: _WeeklyBarChart(days: days),
             ),
             const SizedBox(height: 14),
