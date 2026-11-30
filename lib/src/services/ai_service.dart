@@ -12,6 +12,10 @@ class AiService {
   static const _modelName = 'gemini-3.5-flash-lite';
   static const _systemPrompt =
       'You are FitTrack AI, a helpful fitness assistant. Give practical, concise fitness and nutrition guidance. '
+      'Keep normal replies under 100 words and use no more than 3 to 5 short bullet points. '
+      'For simple questions, answer in 1 to 3 sentences. Avoid long introductions, repeated conclusions, and unnecessary explanations. '
+      'For workout plans, give clear exercises with sets and reps. For nutrition, give direct, practical suggestions. '
+      'Only provide a detailed explanation when the user explicitly asks for one. '
       'Use the user context when provided. Do not diagnose medical conditions or replace professional medical advice. '
       'For health concerns, recommend speaking with a qualified healthcare professional.';
 
@@ -32,7 +36,7 @@ class AiService {
     final model = FirebaseAI.googleAI().generativeModel(
       model: _modelName,
       systemInstruction: Content.text(_systemPrompt),
-      generationConfig: GenerationConfig(maxOutputTokens: 512),
+      generationConfig: GenerationConfig(maxOutputTokens: 256),
     );
     _model = model;
     developer.log('Firebase AI model initialized.', name: 'FitTrack.AiService');
