@@ -1,4 +1,5 @@
 import 'dart:convert';
+import 'dart:developer' as developer;
 import 'dart:typed_data';
 
 import 'package:firebase_ai/firebase_ai.dart';
@@ -104,10 +105,10 @@ class FoodAiService {
   static final FoodAiService instance = FoodAiService._();
 
   final GenerativeModel _model = FirebaseAI.googleAI().generativeModel(
-    model: 'gemini-3.8-flash',
+    model: 'gemini-3.5-flash-lite',
     generationConfig: GenerationConfig(
       responseMimeType: 'application/json',
-      temperature: 0.2,
+      maxOutputTokens: 512,
     ),
   );
 
@@ -150,7 +151,7 @@ Compare days only when records exist. Avoid unsupported claims about calorie def
 Return 1-3 concise highlights and 1-3 actionable recommendations.
 ''';
     final response = await _model.generateContent([Content.text(prompt)])
-        .timeout(const Duration(seconds: 45));
+        .timeout(const Duration(seconds: 60));
     final responseText = response.text?.trim();
     if (responseText == null || responseText.isEmpty) {
       throw StateError('FitTrack AI returned an empty weekly report.');
@@ -189,12 +190,26 @@ Use realistic approximate values for the visible serving. Do not invent hidden i
 If the food is unclear, say so in notes and use conservative estimates.
 All nutrition values must be non-negative. Calories must be an integer.
 ''';
-    final response = await _model.generateContent([
-      Content.multi([
-        TextPart(prompt),
-        InlineDataPart(mimeType, imageBytes),
-      ]),
-    ]).timeout(const Duration(seconds: 45));
+    final response;
+    try {
+      response = await _model.generateContent([
+        Content.multi([
+          TextPart(prompt),
+          InlineDataPart(mimeType, imageBytes),
+        ]),
+      ]).timeout(const Duration(seconds: 60));
+    } catch (error, stackTrace) {
+      final detail = error is FirebaseAIException
+          ? error.message
+          : error.toString();
+      developer.log(
+        'Food image analysis request failed (${error.runtimeType}): $detail',
+        name: 'FitTrack.FoodAiService',
+        error: error,
+        stackTrace: stackTrace,
+      );
+      rethrow;
+    }
     final responseText = response.text?.trim();
     if (responseText == null || responseText.isEmpty) {
       throw StateError('FitTrack AI returned an empty food analysis.');
@@ -243,7 +258,7 @@ Use only evidence in the supplied records. If macro data is missing, mention tha
 Keep each item short, supportive, and actionable. Return 1-3 strengths and 1-3 suggestions.
 ''';
     final response = await _model.generateContent([Content.text(prompt)])
-        .timeout(const Duration(seconds: 45));
+        .timeout(const Duration(seconds: 60));
     final responseText = response.text?.trim();
     if (responseText == null || responseText.isEmpty) {
       throw StateError('FitTrack AI returned an empty nutrition insight.');

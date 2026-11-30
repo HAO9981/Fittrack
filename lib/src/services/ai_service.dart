@@ -8,15 +8,19 @@ class AiService {
   AiService._();
   static final AiService instance = AiService._();
 
-  static const requestTimeout = Duration(seconds: 35);
-  static const _modelName = 'gemini-3.8-flash';
+  static const requestTimeout = Duration(seconds: 60);
+  static const _modelName = 'gemini-3.5-flash-lite';
   static const _systemPrompt =
       'You are FitTrack AI, a helpful fitness assistant. Give practical, concise fitness and nutrition guidance. '
+      'Keep normal replies under 100 words and use no more than 3 to 5 short bullet points. '
+      'For simple questions, answer in 1 to 3 sentences. Avoid long introductions, repeated conclusions, and unnecessary explanations. '
+      'For workout plans, give clear exercises with sets and reps. For nutrition, give direct, practical suggestions. '
+      'Only provide a detailed explanation when the user explicitly asks for one. '
       'Use the user context when provided. Do not diagnose medical conditions or replace professional medical advice. '
       'For health concerns, recommend speaking with a qualified healthcare professional.';
 
   GenerativeModel? _model;
-  List<Content> _recoveryHistory = const [];
+  List<Content> _recoveryHistory = <Content>[];
 
   ChatSession? _chat;
   int _chatGeneration = 0;
@@ -32,6 +36,7 @@ class AiService {
     final model = FirebaseAI.googleAI().generativeModel(
       model: _modelName,
       systemInstruction: Content.text(_systemPrompt),
+      generationConfig: GenerationConfig(maxOutputTokens: 256),
     );
     _model = model;
     developer.log('Firebase AI model initialized.', name: 'FitTrack.AiService');
@@ -92,7 +97,7 @@ class AiService {
       }
 
       if (generation == _chatGeneration && identical(_chat, requestSession)) {
-        _recoveryHistory = requestSession.history.toList(growable: false);
+        _recoveryHistory = requestSession.history.toList();
       }
       developer.log(
         'AI request completed in ${stopwatch.elapsedMilliseconds} ms.',
@@ -101,7 +106,7 @@ class AiService {
       return text;
     } catch (error, stackTrace) {
       if (requestSession != null && generation == _chatGeneration) {
-        _recoveryHistory = requestSession.history.toList(growable: false);
+        _recoveryHistory = requestSession.history.toList();
         if (identical(_chat, requestSession)) _chat = null;
       }
       final category = _failureCategory(error);
@@ -131,7 +136,7 @@ class AiService {
   void resetChat() {
     _chatGeneration++;
     _chat = null;
-    _recoveryHistory = const [];
+    _recoveryHistory = <Content>[];
   }
 
   String _failureCategory(Object error) {

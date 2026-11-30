@@ -62,6 +62,25 @@ Future<void> main() async {
           : const WindowsDebugProvider(),
     );
     developer.log('Firebase App Check activated.', name: 'FitTrack.Startup');
+
+    // Force an initial token refresh so App Check configuration problems are
+    // visible in the run logs instead of appearing only as generic AI failures.
+    try {
+      final appCheckToken = await FirebaseAppCheck.instance.getToken(true);
+      developer.log(
+        appCheckToken == null
+            ? 'App Check token was not available.'
+            : 'App Check token acquired successfully (value intentionally hidden).',
+        name: 'FitTrack.Startup',
+      );
+    } catch (error, stackTrace) {
+      developer.log(
+        'App Check token acquisition failed: $error',
+        name: 'FitTrack.Startup',
+        error: error,
+        stackTrace: stackTrace,
+      );
+    }
   } else {
     debugPrint(
       kIsWeb
