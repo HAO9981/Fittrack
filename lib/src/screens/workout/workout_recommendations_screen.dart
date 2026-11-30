@@ -18,8 +18,12 @@ class WorkoutRecommendationsScreen extends StatelessWidget {
     final now = DateTime.now();
     final weekStart = DateTime(now.year, now.month, now.day)
         .subtract(Duration(days: now.weekday - 1));
-    final thisWeek = sorted.where((w) => !w.date.isBefore(weekStart)).toList();
-    final recent = sorted.where((w) => !w.date.isBefore(now.subtract(const Duration(days: 14)))).toList();
+    final nextWeekStart = weekStart.add(const Duration(days: 7));
+    final recentCutoff = now.subtract(const Duration(days: 14));
+    final thisWeek = sorted.where((w) =>
+        !w.date.isBefore(weekStart) && w.date.isBefore(nextWeekStart)).toList();
+    final recent = sorted.where((w) =>
+        !w.date.isBefore(recentCutoff) && !w.date.isAfter(now)).toList();
     final categoryCounts = <String, int>{};
     for (final workout in recent) {
       categoryCounts[workout.category] = (categoryCounts[workout.category] ?? 0) + 1;
