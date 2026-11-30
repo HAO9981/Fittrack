@@ -235,8 +235,8 @@ class _WeeklyGoalProgress extends StatelessWidget {
       stream: FirebaseFirestore.instance.collection('users').doc(user.uid).snapshots(),
       builder: (context, snapshot) {
         final data = snapshot.data?.data();
-        final sessionGoal = (data?['workoutGoalSessionsPerWeek'] as num?)?.toInt() ?? 3;
-        final minuteGoal = (data?['workoutGoalMinutesPerWeek'] as num?)?.toInt() ?? 150;
+        final sessionGoal = ((data?['workoutGoalSessionsPerWeek'] as num?)?.toInt() ?? 3).clamp(1, 14);
+        final minuteGoal = ((data?['workoutGoalMinutesPerWeek'] as num?)?.toInt() ?? 150).clamp(1, 2000);
         final sessionProgress = (workouts.length / sessionGoal).clamp(0.0, 1.0);
         final minuteProgress = (weekMinutes / minuteGoal).clamp(0.0, 1.0);
         return Container(
