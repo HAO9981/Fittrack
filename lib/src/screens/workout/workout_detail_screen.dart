@@ -38,7 +38,7 @@ class WorkoutDetailScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final isAi = workout.name.toLowerCase().contains('ai push-up');
+    final isAi = workout.name.toLowerCase().startsWith('ai ');
     return Scaffold(
       backgroundColor: _bg,
       appBar: AppBar(
