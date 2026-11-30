@@ -23,20 +23,27 @@ class FoodAnalysis {
   final String notes;
 
   factory FoodAnalysis.fromJson(Map<String, dynamic> json) {
-    int readCalories(dynamic value) =>
-        value is num ? value.round() : int.tryParse('$value') ?? 0;
-    double readDouble(dynamic value) =>
-        value is num ? value.toDouble() : double.tryParse('$value') ?? 0;
+    num readNumber(dynamic value, String field) {
+      final number = value is num ? value : num.tryParse('$value');
+      if (number == null || !number.isFinite || number < 0) {
+        throw FormatException('Invalid non-negative nutrition value: $field.');
+      }
+      return number;
+    }
 
-    return FoodAnalysis(
-      foodName: (json['foodName'] as String? ?? 'Unknown food').trim(),
-      calories: readCalories(json['calories']),
-      proteinGrams: readDouble(json['proteinGrams']),
-      carbsGrams: readDouble(json['carbsGrams']),
-      fatGrams: readDouble(json['fatGrams']),
+    final result = FoodAnalysis(
+      foodName: (json['foodName'] as String? ?? '').trim(),
+      calories: readNumber(json['calories'], 'calories').round(),
+      proteinGrams: readNumber(json['proteinGrams'], 'proteinGrams').toDouble(),
+      carbsGrams: readNumber(json['carbsGrams'], 'carbsGrams').toDouble(),
+      fatGrams: readNumber(json['fatGrams'], 'fatGrams').toDouble(),
       portion: (json['portion'] as String? ?? 'Estimated serving').trim(),
       notes: (json['notes'] as String? ?? '').trim(),
     );
+    if (result.foodName.isEmpty || result.calories <= 0) {
+      throw const FormatException('The AI returned incomplete food or calorie data.');
+    }
+    return result;
   }
 }
 
