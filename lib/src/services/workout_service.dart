@@ -39,7 +39,9 @@ class WorkoutService {
       return _workouts.orderBy('date', descending: true).snapshots().map(
             (snapshot) => snapshot.docs
                 .map(Workout.fromFirestore)
-                .where((workout) => workout.date.isAfter(cutoff))
+                .where((workout) =>
+                    workout.date.isAfter(cutoff) &&
+                    !workout.date.isAfter(DateTime.now()))
                 .take(limit)
                 .toList(),
           );
