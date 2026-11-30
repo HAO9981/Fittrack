@@ -25,14 +25,18 @@ class WorkoutProgressScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final today = _day(DateTime.now());
+    final now = DateTime.now();
+    final today = _day(now);
+    final completedWorkouts = workouts
+        .where((workout) => !workout.date.isAfter(now))
+        .toList();
     final weekStart = today.subtract(Duration(days: today.weekday - 1));
     final previousStart = weekStart.subtract(const Duration(days: 7));
-    final currentWeek = workouts.where((w) {
+    final currentWeek = completedWorkouts.where((w) {
       final day = _day(w.date);
       return !day.isBefore(weekStart) && day.isBefore(weekStart.add(const Duration(days: 7)));
     }).toList();
-    final previousWeek = workouts.where((w) {
+    final previousWeek = completedWorkouts.where((w) {
       final day = _day(w.date);
       return !day.isBefore(previousStart) && day.isBefore(weekStart);
     }).toList();
@@ -50,9 +54,9 @@ class WorkoutProgressScreen extends StatelessWidget {
     });
     final maxCount = dailyCounts.fold<int>(1, (maxValue, value) => value > maxValue ? value : maxValue);
 
-    final allTimeReps = workouts.fold<int>(0, (sum, w) => sum + (w.reps ?? 0));
-    final allTimeMinutes = workouts.fold<int>(0, (sum, w) => sum + _minutes(w));
-    final allTimeAiSessions = workouts.where((w) => w.repsPerMinute != null).length;
+    final allTimeReps = completedWorkouts.fold<int>(0, (sum, w) => sum + (w.reps ?? 0));
+    final allTimeMinutes = completedWorkouts.fold<int>(0, (sum, w) => sum + _minutes(w));
+    final allTimeAiSessions = completedWorkouts.where((w) => w.repsPerMinute != null).length;
 
     return Scaffold(
       backgroundColor: _bg,
@@ -145,7 +149,7 @@ class WorkoutProgressScreen extends StatelessWidget {
               child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                 const Text('ALL-TIME TOTALS', style: TextStyle(color: _lime, fontSize: 11, fontWeight: FontWeight.w800, letterSpacing: 1)),
                 const SizedBox(height: 13),
-                _TotalRow(label: 'Saved workout sessions', value: '${workouts.length}'),
+                _TotalRow(label: 'Saved workout sessions', value: '${completedWorkouts.length}'),
                 _TotalRow(label: 'Total training time', value: '${allTimeMinutes} min'),
                 _TotalRow(label: 'Recorded repetitions', value: '$allTimeReps'),
                 _TotalRow(label: 'AI-analyzed sessions', value: '$allTimeAiSessions'),
