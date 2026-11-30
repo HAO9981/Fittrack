@@ -96,15 +96,21 @@ class _ProfileFormState extends State<_ProfileForm> {
 
     try {
       await FirestoreService.instance.updateUserProfile(profile);
+      var weightHistoryFailed = false;
       if (profile.weightKg != null && profile.weightKg != widget.profile.weightKg) {
-        await FirebaseFirestore.instance
-            .collection('users')
-            .doc(profile.uid)
-            .collection('weightEntries')
-            .add({
-          'weightKg': profile.weightKg,
-          'recordedAt': FieldValue.serverTimestamp(),
-        });
+        try {
+          await FirebaseFirestore.instance
+              .collection('users')
+              .doc(profile.uid)
+              .collection('weightEntries')
+              .add({
+            'weightKg': profile.weightKg,
+            'recordedAt': FieldValue.serverTimestamp(),
+          });
+        } catch (_) {
+          // The profile is already saved; report the history issue separately.
+          weightHistoryFailed = true;
+        }
       }
       // Keep Firebase Authentication's display name in sync with the saved profile.
       final authUser = firebase_auth.FirebaseAuth.instance.currentUser;
@@ -112,7 +118,12 @@ class _ProfileFormState extends State<_ProfileForm> {
         await authUser.updateDisplayName(profile.displayName);
         await authUser.reload();
       }
-      if (mounted) ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Profile saved.')));
+      if (mounted) {
+        final message = weightHistoryFailed
+            ? 'Profile saved, but weight history could not be updated. Check Firestore rules.'
+            : 'Profile saved.';
+        ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(message)));
+      }
     } catch (_) {
       if (mounted) ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Unable to save your profile.')));
     } finally {
