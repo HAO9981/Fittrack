@@ -444,8 +444,8 @@ class _PushUpVideoAnalysisScreenState extends State<PushUpVideoAnalysisScreen> {
                     Expanded(
                       child: Text(
                         _reps > 0
-                            ? 'Analysis complete. $_reps complete push-ups detected.'
-                            : 'Analysis complete, but no complete push-ups were detected. Try a clear side-view video with your shoulders, elbows and wrists visible.',
+                            ? 'Analysis complete. $_reps ${widget.exerciseName.toLowerCase()} repetitions detected.'
+                            : 'Analysis complete, but no complete ${widget.exerciseName.toLowerCase()} repetitions were detected. Try a clear side-view video with the required body joints visible.',
                         style: const TextStyle(color: _ink, fontSize: 12),
                       ),
                     ),
