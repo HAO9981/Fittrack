@@ -134,6 +134,8 @@ class _WorkoutFormState extends State<WorkoutForm> {
       durationUnit: _durationUnit,
       sets: int.tryParse(_setsController.text),
       reps: int.tryParse(_repsController.text),
+      repsPerMinute: widget.workout?.repsPerMinute,
+      averageRepIntervalSeconds: widget.workout?.averageRepIntervalSeconds,
       date: _date,
       createdAt: widget.workout?.createdAt,
     );
