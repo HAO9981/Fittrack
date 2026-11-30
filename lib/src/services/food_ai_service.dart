@@ -1,4 +1,5 @@
 import 'dart:convert';
+import 'dart:developer' as developer;
 import 'dart:typed_data';
 
 import 'package:firebase_ai/firebase_ai.dart';
@@ -107,7 +108,6 @@ class FoodAiService {
     model: 'gemini-3.8-flash',
     generationConfig: GenerationConfig(
       responseMimeType: 'application/json',
-      temperature: 0.2,
     ),
   );
 
@@ -189,12 +189,26 @@ Use realistic approximate values for the visible serving. Do not invent hidden i
 If the food is unclear, say so in notes and use conservative estimates.
 All nutrition values must be non-negative. Calories must be an integer.
 ''';
-    final response = await _model.generateContent([
-      Content.multi([
-        TextPart(prompt),
-        InlineDataPart(mimeType, imageBytes),
-      ]),
-    ]).timeout(const Duration(seconds: 45));
+    final response;
+    try {
+      response = await _model.generateContent([
+        Content.multi([
+          TextPart(prompt),
+          InlineDataPart(mimeType, imageBytes),
+        ]),
+      ]).timeout(const Duration(seconds: 45));
+    } catch (error, stackTrace) {
+      final detail = error is FirebaseAIException
+          ? error.message
+          : error.toString();
+      developer.log(
+        'Food image analysis request failed (${error.runtimeType}): $detail',
+        name: 'FitTrack.FoodAiService',
+        error: error,
+        stackTrace: stackTrace,
+      );
+      rethrow;
+    }
     final responseText = response.text?.trim();
     if (responseText == null || responseText.isEmpty) {
       throw StateError('FitTrack AI returned an empty food analysis.');
