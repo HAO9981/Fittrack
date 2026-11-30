@@ -277,7 +277,7 @@ class _MealFormState extends State<MealForm> {
               }
               final number = double.tryParse(value ?? '');
               if (!required && value != null && value.trim().isNotEmpty &&
-                  (number == null || number < 0)) {
+                  (number == null || !number.isFinite || number < 0)) {
                 return 'Enter a valid non-negative number.';
               }
               return null;
