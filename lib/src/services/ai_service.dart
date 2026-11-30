@@ -16,7 +16,7 @@ class AiService {
       'For health concerns, recommend speaking with a qualified healthcare professional.';
 
   GenerativeModel? _model;
-  List<Content> _recoveryHistory = const [];
+  List<Content> _recoveryHistory = <Content>[];
 
   ChatSession? _chat;
   int _chatGeneration = 0;
@@ -93,7 +93,7 @@ class AiService {
       }
 
       if (generation == _chatGeneration && identical(_chat, requestSession)) {
-        _recoveryHistory = requestSession.history.toList(growable: false);
+        _recoveryHistory = requestSession.history.toList();
       }
       developer.log(
         'AI request completed in ${stopwatch.elapsedMilliseconds} ms.',
@@ -102,7 +102,7 @@ class AiService {
       return text;
     } catch (error, stackTrace) {
       if (requestSession != null && generation == _chatGeneration) {
-        _recoveryHistory = requestSession.history.toList(growable: false);
+        _recoveryHistory = requestSession.history.toList();
         if (identical(_chat, requestSession)) _chat = null;
       }
       final category = _failureCategory(error);
@@ -132,7 +132,7 @@ class AiService {
   void resetChat() {
     _chatGeneration++;
     _chat = null;
-    _recoveryHistory = const [];
+    _recoveryHistory = <Content>[];
   }
 
   String _failureCategory(Object error) {
