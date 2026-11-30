@@ -8,8 +8,8 @@ class AiService {
   AiService._();
   static final AiService instance = AiService._();
 
-  static const requestTimeout = Duration(seconds: 35);
-  static const _modelName = 'gemini-3.8-flash';
+  static const requestTimeout = Duration(seconds: 60);
+  static const _modelName = 'gemini-3.5-flash-lite';
   static const _systemPrompt =
       'You are FitTrack AI, a helpful fitness assistant. Give practical, concise fitness and nutrition guidance. '
       'Use the user context when provided. Do not diagnose medical conditions or replace professional medical advice. '
@@ -32,6 +32,7 @@ class AiService {
     final model = FirebaseAI.googleAI().generativeModel(
       model: _modelName,
       systemInstruction: Content.text(_systemPrompt),
+      generationConfig: GenerationConfig(maxOutputTokens: 512),
     );
     _model = model;
     developer.log('Firebase AI model initialized.', name: 'FitTrack.AiService');
