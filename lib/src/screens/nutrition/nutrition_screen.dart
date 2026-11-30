@@ -312,9 +312,11 @@ class _DailyAiNutritionCardState extends State<_DailyAiNutritionCard> {
   DailyNutritionInsight? _insight;
   bool _loading = false;
   String? _error;
+  int _requestVersion = 0;
 
   Future<void> _analyze() async {
     if (_loading || widget.meals.isEmpty) return;
+    final requestVersion = ++_requestVersion;
     setState(() {
       _loading = true;
       _error = null;
@@ -341,11 +343,17 @@ class _DailyAiNutritionCardState extends State<_DailyAiNutritionCard> {
         fatGrams: fat,
         dateLabel: MaterialLocalizations.of(context).formatMediumDate(widget.date),
       );
-      if (mounted) setState(() => _insight = result);
+      if (mounted && requestVersion == _requestVersion) {
+        setState(() => _insight = result);
+      }
     } catch (_) {
-      if (mounted) setState(() => _error = 'Unable to generate insights. Please try again.');
+      if (mounted && requestVersion == _requestVersion) {
+        setState(() => _error = 'Unable to generate insights. Please try again.');
+      }
     } finally {
-      if (mounted) setState(() => _loading = false);
+      if (mounted && requestVersion == _requestVersion) {
+        setState(() => _loading = false);
+      }
     }
   }
 
@@ -354,8 +362,10 @@ class _DailyAiNutritionCardState extends State<_DailyAiNutritionCard> {
     super.didUpdateWidget(oldWidget);
     if (!DateUtils.isSameDay(oldWidget.date, widget.date) ||
         oldWidget.meals != widget.meals) {
+      _requestVersion++;
       _insight = null;
       _error = null;
+      _loading = false;
     }
   }
 
