@@ -85,11 +85,11 @@ class _NutritionScreenState extends State<NutritionScreen> {
           _DailyCalorieCard(total: total),
           const SizedBox(height: 16),
           Row(children: [
-            Expanded(child: _MealCategory(icon: Icons.wb_sunny_outlined, title: 'Breakfast', calories: _categoryTotal(meals, 'Breakfast'), color: const Color(0xFFFFF0D9))),
+            Expanded(child: _MealCategory(icon: Icons.wb_sunny_rounded, title: 'Breakfast', calories: _categoryTotal(meals, 'Breakfast'), color: const Color(0xFFFFD27A), iconColor: const Color(0xFF56370D))),
             const SizedBox(width: 8),
-            Expanded(child: _MealCategory(icon: Icons.lunch_dining_outlined, title: 'Lunch', calories: _categoryTotal(meals, 'Lunch'), color: const Color(0xFF25351D))),
+            Expanded(child: _MealCategory(icon: Icons.lunch_dining_rounded, title: 'Lunch', calories: _categoryTotal(meals, 'Lunch'), color: const Color(0xFF25351D), iconColor: _ink)),
             const SizedBox(width: 8),
-            Expanded(child: _MealCategory(icon: Icons.nights_stay_outlined, title: 'Dinner', calories: _categoryTotal(meals, 'Dinner'), color: const Color(0xFFE7F1F0))),
+            Expanded(child: _MealCategory(icon: Icons.nightlight_round, title: 'Dinner', calories: _categoryTotal(meals, 'Dinner'), color: const Color(0xFFB9D9FF), iconColor: const Color(0xFF203B59))),
           ]),
           const SizedBox(height: 14),
           _MacroSummary(
@@ -476,10 +476,10 @@ class _MacroValue extends StatelessWidget {
 }
 
 class _MealCategory extends StatelessWidget {
-  const _MealCategory({required this.icon, required this.title, required this.calories, required this.color});
-  final IconData icon; final String title; final int calories; final Color color;
+  const _MealCategory({required this.icon, required this.title, required this.calories, required this.color, required this.iconColor});
+  final IconData icon; final String title; final int calories; final Color color; final Color iconColor;
   @override Widget build(BuildContext context) => Container(padding: const EdgeInsets.symmetric(vertical: 12, horizontal: 4), decoration: BoxDecoration(color: const Color(0xFF141B17), borderRadius: BorderRadius.circular(18)), child: Column(children: [
-    Container(width: 34, height: 34, decoration: BoxDecoration(color: color, borderRadius: BorderRadius.circular(12)), child: Icon(icon, size: 19, color: _ink)),
+    Container(width: 34, height: 34, decoration: BoxDecoration(color: color, borderRadius: BorderRadius.circular(12)), child: Icon(icon, size: 21, color: iconColor)),
     const SizedBox(height: 7), Text(calories.toString(), style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 14, color: _ink)), Text(title, style: const TextStyle(fontSize: 10, color: _muted)),
   ]));
 }
