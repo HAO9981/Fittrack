@@ -79,9 +79,10 @@ class _AiAssistantScreenState extends State<AiAssistantScreen> {
 
       final profile = results[0] as UserProfile?;
       final workouts = results[1] as List<Workout>;
-      final cutoff = DateTime.now().subtract(const Duration(days: 30));
+      final now = DateTime.now();
+      final cutoff = now.subtract(const Duration(days: 30));
       final meals = (results[2] as List<Meal>)
-          .where((meal) => meal.date.isAfter(cutoff))
+          .where((meal) => meal.date.isAfter(cutoff) && !meal.date.isAfter(now))
           .take(10)
           .toList();
       final userData = (results[3] as DocumentSnapshot<Map<String, dynamic>>).data() ?? {};
@@ -95,6 +96,8 @@ class _AiAssistantScreenState extends State<AiAssistantScreen> {
         ..writeln('Height: ${profile?.heightCm ?? 'Not set'} cm')
         ..writeln('Current weight: ${profile?.weightKg ?? 'Not set'} kg')
         ..writeln('Target weight: ${profile?.targetWeightKg ?? 'Not set'} kg')
+        ..writeln('Weekly workout goal: $weeklySessionGoal sessions')
+        ..writeln('Weekly training time goal: $weeklyMinuteGoal minutes')
         ..writeln('Recent workouts: ${_formatWorkouts(workouts)}')
         ..writeln('Recent meals: ${_formatMeals(meals)}');
 
