@@ -1,6 +1,14 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter/material.dart';
 import '../../models/workout.dart';
+import '../../navigation/app_navigation.dart';
+import '../ai/ai_assistant_screen.dart';
+import 'push_up_recording_screen.dart';
+import 'workout_calendar_screen.dart';
+import 'workout_detail_screen.dart';
+import 'workout_goals_screen.dart';
+import 'workout_progress_screen.dart';
+import 'workout_recommendations_screen.dart';
 import '../../services/auth_service.dart';
 import '../../services/workout_service.dart';
 import '../../services/workout_category_service.dart';
