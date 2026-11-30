@@ -14,8 +14,11 @@ class WorkoutRecommendationsScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final sorted = [...workouts]..sort((a, b) => b.date.compareTo(a.date));
     final now = DateTime.now();
+    final sorted = workouts
+        .where((workout) => !workout.date.isAfter(now))
+        .toList()
+      ..sort((a, b) => b.date.compareTo(a.date));
     final weekStart = DateTime(now.year, now.month, now.day)
         .subtract(Duration(days: now.weekday - 1));
     final nextWeekStart = weekStart.add(const Duration(days: 7));
